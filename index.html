@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Vamos por un helado?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #fbf6ef;
+      --bg-card: #fdf9f4;
+      --ink: #3e2e26;
+      --muted: #7d6255;
+      --rose: #df9aa8;
+      --rose-dark: #c87b8c;
+      --choco: #6d4c3d;
+      --border: #ead9c8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .scene {
+      width: 100%;
+      min-height: 100dvh;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      position: relative;
+      width: min(94vw, 500px);
+      aspect-ratio: 1 / 1;
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: clamp(46px, 11vw, 76px) clamp(26px, 7vw, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-y: auto;
+      box-shadow: 0 14px 36px rgba(62, 46, 38, 0.08);
+    }
+
+    .corner-art {
+      position: absolute;
+      width: clamp(92px, 23vw, 136px);
+      height: clamp(92px, 23vw, 136px);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .corner-art.tl { top: 4px; left: 4px; }
+    .corner-art.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+    .corner-art.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+    .corner-art.br { bottom: 4px; right: 4px; transform: scale(-1); }
+
+    .step {
+      display: none;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      animation: fadeIn 0.35s ease;
+    }
+    .step.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-size: clamp(0.76rem, 2.4vw, 0.88rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      line-height: 1.04;
+      font-size: clamp(1.75rem, 6.2vw, 2.45rem);
+      color: #2f231d;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: clamp(1.02rem, 3.8vw, 1.25rem);
+      color: #4a372d;
+    }
+
+    .details-box {
+      width: 100%;
+      max-width: 285px;
+      background: rgba(255, 252, 248, 0.9);
+      border: 1.2px solid #ecd8cb;
+      border-radius: 16px;
+      padding: 11px 16px;
+      font-size: clamp(1.05rem, 3.8vw, 1.24rem);
+      line-height: 1.35;
+    }
+
+    .details-box .divider {
+      width: 92px;
+      height: 2px;
+      background: var(--rose);
+      margin: 6px auto;
+      border-radius: 999px;
+    }
+
+    .ribbon-cup {
+      width: clamp(135px, 34vw, 178px);
+      height: auto;
+      margin: 2px 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    button {
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      font-size: clamp(0.98rem, 3.4vw, 1.1rem);
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--rose-dark);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--rose-dark);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #fffaf5;
+      color: var(--ink);
+    }
+
+    .badge {
+      font-size: clamp(0.84rem, 3vw, 0.98rem);
+      color: #5b463c;
+      background: #fff;
+      border: 1px solid #e6d4c5;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+    .heart {
+      position: absolute;
+      bottom: -24px;
+      font-size: 1.25rem;
+      animation: floatUp 2.6s linear forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-105vh) scale(1.25); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <main class="scene">
+    <section class="card" aria-label="Invitación">
+      <!-- Esquina superior izquierda: cucurucho de chocolate + flores -->
+      <svg class="corner-art tl" viewBox="0 0 140 140" fill="none">
+        <path d="M18 122 C28 84, 54 54, 92 38" stroke="#7f9678" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="38" cy="92" rx="11" ry="5" transform="rotate(-48 38 92)" fill="#9ab091"/>
+        <ellipse cx="56" cy="70" rx="11" ry="5" transform="rotate(-36 56 70)" fill="#9ab091"/>
+        <ellipse cx="76" cy="52" rx="10" ry="5" transform="rotate(-24 76 52)" fill="#9ab091"/>
+        <!-- Cucurucho chocolate -->
+        <g transform="translate(8,8) rotate(-32 36 36)">
+          <path d="M22 44 L36 86 L50 44 Z" fill="#d9a679" stroke="#5b4032" stroke-width="2"/>
+          <path d="M26 56 L46 56 M29 68 L43 68" stroke="#a67349" stroke-width="1.5"/>
+          <path d="M18 44 C18 28, 54 28, 54 44 C54 49, 46 48, 43 52 C39 48, 33 49, 29 52 C25 48, 18 49, 18 44 Z" fill="#6d4c3d" stroke="#473026" stroke-width="2"/>
+        </g>
+        <!-- Flor pastel -->
+        <g transform="translate(84,74)">
+          <circle cx="0" cy="-9" r="7" fill="#f5b8c5"/>
+          <circle cx="9" cy="-2" r="7" fill="#f5b8c5"/>
+          <circle cx="6" cy="8" r="7" fill="#f5b8c5"/>
+          <circle cx="-6" cy="8" r="7" fill="#f5b8c5"/>
+          <circle cx="-9" cy="-2" r="7" fill="#f5b8c5"/>
+          <circle cx="0" cy="0" r="4.5" fill="#f6cf78"/>
+        </g>
+      </svg>
+
+      <!-- Esquina superior derecha: cucurucho frutilla + flores -->
+      <svg class="corner-art tr" viewBox="0 0 140 140" fill="none">
+        <path d="M18 122 C28 84, 54 54, 92 38" stroke="#7f9678" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="38" cy="92" rx="11" ry="5" transform="rotate(-48 38 92)" fill="#9ab091"/>
+        <ellipse cx="56" cy="70" rx="11" ry="5" transform="rotate(-36 56 70)" fill="#9ab091"/>
+        <g transform="translate(8,8) rotate(-32 36 36)">
+          <path d="M22 44 L36 86 L50 44 Z" fill="#d9a679" stroke="#5b4032" stroke-width="2"/>
+          <path d="M26 56 L46 56 M29 68 L43 68" stroke="#a67349" stroke-width="1.5"/>
+          <path d="M18 44 C18 28, 54 28, 54 44 C54 49, 46 48, 43 52 C39 48, 33 49, 29 52 C25 48, 18 49, 18 44 Z" fill="#efb0be" stroke="#7a4c57" stroke-width="2"/>
+        </g>
+        <g transform="translate(84,74)">
+          <circle cx="0" cy="-9" r="7" fill="#f7cbb4"/>
+          <circle cx="9" cy="-2" r="7" fill="#f7cbb4"/>
+          <circle cx="6" cy="8" r="7" fill="#f7cbb4"/>
+          <circle cx="-6" cy="8" r="7" fill="#f7cbb4"/>
+          <circle cx="-9" cy="-2" r="7" fill="#f7cbb4"/>
+          <circle cx="0" cy="0" r="4.5" fill="#f6cf78"/>
+        </g>
+      </svg>
+
+      <!-- Esquina inferior izquierda -->
+      <svg class="corner-art bl" viewBox="0 0 140 140" fill="none">
+        <path d="M18 122 C28 84, 54 54, 92 38" stroke="#7f9678" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="38" cy="92" rx="11" ry="5" transform="rotate(-48 38 92)" fill="#9ab091"/>
+        <ellipse cx="56" cy="70" rx="11" ry="5" transform="rotate(-36 56 70)" fill="#9ab091"/>
+        <g transform="translate(8,8) rotate(-32 36 36)">
+          <path d="M22 44 L36 86 L50 44 Z" fill="#d9a679" stroke="#5b4032" stroke-width="2"/>
+          <path d="M18 44 C18 28, 54 28, 54 44 Z" fill="#6d4c3d" stroke="#473026" stroke-width="2"/>
+        </g>
+        <g transform="translate(84,74)">
+          <circle cx="0" cy="-8" r="6.5" fill="#f5b8c5"/>
+          <circle cx="8" cy="-2" r="6.5" fill="#f5b8c5"/>
+          <circle cx="5" cy="7" r="6.5" fill="#f5b8c5"/>
+          <circle cx="-5" cy="7" r="6.5" fill="#f5b8c5"/>
+          <circle cx="-8" cy="-2" r="6.5" fill="#f5b8c5"/>
+          <circle cx="0" cy="0" r="4" fill="#f6cf78"/>
+        </g>
+      </svg>
+
+      <!-- Esquina inferior derecha -->
+      <svg class="corner-art br" viewBox="0 0 140 140" fill="none">
+        <path d="M18 122 C28 84, 54 54, 92 38" stroke="#7f9678" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="38" cy="92" rx="11" ry="5" transform="rotate(-48 38 92)" fill="#9ab091"/>
+        <ellipse cx="56" cy="70" rx="11" ry="5" transform="rotate(-36 56 70)" fill="#9ab091"/>
+        <g transform="translate(8,8) rotate(-32 36 36)">
+          <path d="M22 44 L36 86 L50 44 Z" fill="#d9a679" stroke="#5b4032" stroke-width="2"/>
+          <path d="M18 44 C18 28, 54 28, 54 44 Z" fill="#efb0be" stroke="#7a4c57" stroke-width="2"/>
+        </g>
+        <g transform="translate(84,74)">
+          <circle cx="0" cy="-8" r="6.5" fill="#f7cbb4"/>
+          <circle cx="8" cy="-2" r="6.5" fill="#f7cbb4"/>
+          <circle cx="5" cy="7" r="6.5" fill="#f7cbb4"/>
+          <circle cx="-5" cy="7" r="6.5" fill="#f7cbb4"/>
+          <circle cx="-8" cy="-2" r="6.5" fill="#f7cbb4"/>
+          <circle cx="0" cy="0" r="4" fill="#f6cf78"/>
+        </g>
+      </svg>
+
+      <!-- Paso 1 -->
+      <div class="step active" id="step-1">
+        <h1>¿Vamos por un helado<br/>a Chocorisimo?</h1>
+        <p class="subtitle">(Sí, el de tortuguitas)</p>
+        <div class="actions">
+          <button class="btn-primary" onclick="goToStep(2)">Ver detalles</button>
+          <button class="btn-secondary" id="maybe-btn" onclick="nudgeMaybe()">Déjame pensarlo</button>
+        </div>
+      </div>
+
+      <!-- Paso 2 -->
+      <div class="step" id="step-2">
+        <span class="eyebrow">Sin apuro, solo ganas</span>
+        <h2>¿Te copa este plan?</h2>
+        <div class="details-box">
+          <div><strong>A las 17:00 hs</strong></div>
+          <div class="divider"></div>
+          <div>Frente al gim</div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="acceptInvite()">Sí, vamos</button>
+          <button class="btn-secondary" onclick="goToStep(1)">Volver</button>
+        </div>
+      </div>
+
+      <!-- Paso 3 -->
+      <div class="step" id="step-3">
+        <span class="eyebrow">¡Plan confirmado!</span>
+        <h2>¡Qué lindo!</h2>
+        <div class="details-box">
+          <div><strong>A las 17:00 hs</strong></div>
+          <div class="divider"></div>
+          <div>Frente al gim</div>
+        </div>
+
+        <!-- Listón con moño + pote con dos cucharas -->
+        <svg class="ribbon-cup" viewBox="0 0 220 110" fill="none">
+          <path d="M12 24 C54 44, 86 24, 110 24 C134 24, 166 44, 208 24" stroke="#e7a6b4" stroke-width="4" stroke-linecap="round"/>
+          <path d="M110 24 L95 14 L98 34 Z M110 24 L125 14 L122 34 Z" fill="#f3b8c5" stroke="#7d525c" stroke-width="1.6"/>
+          <circle cx="110" cy="24" r="5" fill="#e7a6b4" stroke="#7d525c" stroke-width="1.6"/>
+          <path d="M44 16 C40 12, 34 16, 44 25 C54 16, 48 12, 44 16 Z" fill="#f2a7b8"/>
+          <path d="M176 16 C172 12, 166 16, 176 25 C186 16, 180 12, 176 16 Z" fill="#f2a7b8"/>
+          <!-- Cucharas -->
+          <path d="M90 62 L78 36" stroke="#8a796d" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="77" cy="34" rx="5" ry="7" transform="rotate(-22 77 34)" fill="#d8cfc7" stroke="#6c5d52" stroke-width="1.5"/>
+          <path d="M130 62 L142 36" stroke="#8a796d" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="143" cy="34" rx="5" ry="7" transform="rotate(22 143 34)" fill="#d8cfc7" stroke="#6c5d52" stroke-width="1.5"/>
+          <!-- Bochas -->
+          <circle cx="96" cy="58" r="14" fill="#6d4c3d" stroke="#473026" stroke-width="2"/>
+          <circle cx="124" cy="58" r="14" fill="#f3c5cc" stroke="#7d525c" stroke-
